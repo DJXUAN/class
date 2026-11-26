@@ -68,14 +68,29 @@ lightbars.sort([](const Lightbar &a, const Lightbar &b)
       cv::Mat rvec, tvec;
       try {
         // 执行 PnP 解算
+solve_pnp(armor, rvec, tvec);
 
-        // 创建图像副本用于绘制结果
+        
+        cv::Mat draw_img = bgr_img.clone();
 
-        // 获取装甲板的角点和中心点
+        
+        auto corners = armor.get_corners();  
+        armor.center = armor.get_center();   
+        armor.distance = calculate_distance(tvec);
 
-        // 在图像上绘制装甲板的角点和距离信息
+        
+        tools::draw_points(draw_img, corners, cv::Scalar(0, 255, 0), 2);
+        tools::draw_text(
+          draw_img, fmt::format("{:.2f} mm", armor.distance), armor.tl, 1, cv::Scalar(0, 255, 255),
+          2);
 
-        // 将处理过的装甲板加入列表
+        
+        armors.emplace_back(armor);
+        
+
+      
+
+       
 
       } catch (const std::exception & e) {
         continue;
