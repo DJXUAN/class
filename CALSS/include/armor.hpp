@@ -113,7 +113,11 @@ struct Armor
   {
     color = left.color;
     // 由左右灯条计算中心、四角、宽度与较长灯条的长度比、两灯条长度比及矩形夹角误差。
-    
+    center = (left.center + right.center) / 2;
+    tl = left.top;
+    tr = right.top;
+    br = right.bottom;
+    bl = left.bottom;
     points.emplace_back(left.top);
     points.emplace_back(right.top);
     points.emplace_back(right.bottom);
