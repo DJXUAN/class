@@ -25,7 +25,23 @@ struct TrackedArmor {
 // 使用二维匀加速模型，时间步长 dt = 1。
 // 完成状态转移矩阵、观测矩阵、过程噪声协方差、
 // 观测噪声协方差和初始估计误差协方差的设置。
+kf.transitionMatrix = (Mat_<float>(6, 6) <<
+      1, 0, dt, 0, 0.5f * dt * dt, 0,
+      0, 1, 0, dt, 0, 0.5f * dt * dt,
+      0, 0, 1, 0, dt, 0,
+      0, 0, 0, 1, 0, dt,
+      0, 0, 0, 0, 1, 0,
+      0, 0, 0, 0, 0, 1);
 
+      kf.measurementMatrix = (Mat_<float>(2, 6) <<
+      1, 0, 0, 0, 0, 0,
+      0, 1, 0, 0, 0, 0);
+
+      setIdentity(kf.processNoiseCov, Scalar::all(1e-2));
+
+      setIdentity(kf.measurementNoiseCov, Scalar::all(1e-1));
+
+      setIdentity(kf.errorCovPost, Scalar::all(1));
 }
 
     void init(const Point2f & center) {
@@ -42,21 +58,28 @@ struct TrackedArmor {
 
     Point2f predict(int steps = 1) {
         // 克隆当前状态向量和协方差矩阵作为起点
-
+Mat state = kf.statePost.clone();
+        Mat cov = kf.errorCovPost.clone();
         for(int i = 0; i < steps; ++i) {
             // 设置卡尔曼滤波器的状态和协方差为当前值
-            
+            kf.statePost = state.clone();
+            kf.errorCovPost = cov.clone();
             // 执行一步预测
-            
+            Mat predicted = kf.predict();
             // 更新当前状态和协方差
+            state = predicted.clone();
+            cov = kf.errorCovPost.clone();
         }
         
         // 返回最终预测的位置（x, y）
+        return Point2f(state.at<float>(0), state.at<float>(1));
     }
 
+    
+    
     void update(const Point2f & center) {
-        measurement = (Mat_<float>(2, 1) << center.x, center.y);
-        kf.correct(measurement);
+        measurement = (Mat_<float>(2, 1) << center.x, center.y);  // 观测向量 2x1
+        kf.correct(measurement);  // 卡尔曼增益 K = P·Hᵀ(HPHᵀ+R)⁻¹，按 K 修正状态与协方差
     }
 };
 
