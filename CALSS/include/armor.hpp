@@ -123,7 +123,19 @@ struct Armor
     points.emplace_back(right.bottom);
     points.emplace_back(left.bottom);
     
+    auto left2right = right.center - left.center;  
+    auto width = cv::norm(left2right);             
+    auto max_lightbar_length = std::max(left.length, right.length);
+    auto min_lightbar_length = std::min(left.length, right.length);
+    ratio = width / max_lightbar_length;  
+    side_ratio = max_lightbar_length / min_lightbar_length;  
+
     
+    auto roll = std::atan2(left2right.y, left2right.x);  
+    
+    auto left_rectangular_error = std::abs(left.angle - roll - CV_PI / 2);
+    auto right_rectangular_error = std::abs(right.angle - roll - CV_PI / 2);
+    rectangular_error = std::max(left_rectangular_error, right_rectangular_error);
   };
 };
 
