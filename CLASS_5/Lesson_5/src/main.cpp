@@ -113,7 +113,8 @@ int main(int argc, char *argv[])
             // #########################################################
 
         }
-
+cv::namedWindow("press q to quit",cv::WINDOW_NORMAL);
+        cv::resizeWindow("press q to quit",640,480);
         cv::imshow("press q to quit", img);
 
         if (cv::waitKey(20) == 'q')

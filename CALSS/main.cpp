@@ -174,7 +174,8 @@ int main() {
                 tools::draw_points(draw_armor, vector<Point2f>{predicted_center}, Scalar(0, 255, 0), 6);  // 绘制预测位置
             }
         }
-
+        cv::namedWindow("Detected Armors",cv::WINDOW_NORMAL);
+        cv::resizeWindow("Detected Armors",640,480);
         imshow("Detected Armors", draw_armor);
         auto key = waitKey(25);
         if (key == 'q') {
