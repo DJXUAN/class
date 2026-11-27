@@ -39,7 +39,7 @@ kf.transitionMatrix = (Mat_<float>(6, 6) <<
 
       setIdentity(kf.processNoiseCov, Scalar::all(1e-2));
 
-      setIdentity(kf.measurementNoiseCov, Scalar::all(4));
+      setIdentity(kf.measurementNoiseCov, Scalar::all(36));
 
       setIdentity(kf.errorCovPost, Scalar::all(1));
 }
